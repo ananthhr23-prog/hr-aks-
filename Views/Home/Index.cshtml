@@ -1,0 +1,26 @@
+@model IEnumerable<CineBookApp.Models.Movie>
+@{ ViewData["Title"] = "Home"; }
+
+<div class="p-5 mb-4 bg-dark text-white rounded-3">
+    <h1 class="display-5 fw-bold">Welcome to CineBook</h1>
+    <p class="lead">Book tickets for the latest blockbusters in seconds.</p>
+    <a asp-controller="Movies" asp-action="Index" class="btn btn-primary btn-lg">Browse All Movies</a>
+</div>
+
+<h2 class="mb-3">Featured Movies</h2>
+<div class="row">
+    @foreach (var movie in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="@movie.PosterUrl" class="card-img-top" alt="@movie.Title" />
+                <div class="card-body">
+                    <h5 class="card-title">@movie.Title</h5>
+                    <p class="text-muted">@movie.Genre | @movie.Duration</p>
+                    <a asp-controller="Movies" asp-action="Details" asp-route-id="@movie.Id" class="btn btn-outline-primary">Details</a>
+                    <a asp-controller="Movies" asp-action="Book" asp-route-id="@movie.Id" class="btn btn-success">Book Now</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

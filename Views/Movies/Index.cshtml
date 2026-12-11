@@ -1,0 +1,20 @@
+@model IEnumerable<CineBookApp.Models.Movie>
+@{ ViewData["Title"] = "Movies"; }
+
+<h2>Now Showing</h2>
+<div class="row mt-3">
+    @foreach (var m in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <img src="@m.PosterUrl" class="card-img-top" alt="@m.Title" />
+                <div class="card-body">
+                    <h5>@m.Title <span class="badge bg-secondary">@m.Rating</span></h5>
+                    <p>@m.Genre • @m.Duration • <strong>$@m.TicketPrice</strong></p>
+                    <a asp-action="Details" asp-route-id="@m.Id" class="btn btn-sm btn-outline-dark">View Details</a>
+                    <a asp-action="Book" asp-route-id="@m.Id" class="btn btn-sm btn-primary">Select Seats</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

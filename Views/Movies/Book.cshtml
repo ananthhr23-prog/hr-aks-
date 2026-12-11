@@ -1,0 +1,76 @@
+@{
+    var movie = (CineBookApp.Models.Movie)ViewBag.Movie;
+    var occupied = (HashSet<string>)ViewBag.OccupiedSeats;
+    string[] rows = { "A", "B", "C", "D" };
+    ViewData["Title"] = "Book Tickets";
+}
+
+<h2>Book Tickets: @movie.Title</h2>
+<p>Price per seat: <strong>$@movie.TicketPrice</strong></p>
+
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+
+<form asp-action="Book" method="post">
+    <input type="hidden" name="movieId" value="@movie.Id" />
+    <input type="hidden" id="selectedSeatsInput" name="selectedSeats" />
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label class="form-label">Select Date</label>
+            <input type="date" name="showDate" value="@ViewBag.SelectedDate" class="form-control"
+                   onchange="window.location='?id=@movie.Id&date=' + this.value" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Showtime</label>
+            <select name="showTime" class="form-select">
+                <option>1:30 PM</option>
+                <option selected>7:00 PM</option>
+                <option>10:15 PM</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="p-3 bg-light border rounded text-center mb-3" style="max-width: 450px;">
+        <div class="bg-dark text-white py-1 mb-3 rounded">SCREEN</div>
+        @foreach (var r in rows)
+        {
+            <div class="mb-2">
+                @for (int c = 1; c <= 6; c++)
+                {
+                    var seatId = $"{r}{c}";
+                    var isTaken = occupied.Contains(seatId);
+                    <button type="button"
+                            class="btn btn-sm @(isTaken ? "btn-secondary disabled" : "btn-outline-success") seat-btn m-1"
+                            data-seat="@seatId" @(isTaken ? "disabled" : "")>
+                        @seatId
+                    </button>
+                }
+            </div>
+        }
+        <small class="text-muted">Green = Available | Grey = Occupied</small>
+    </div>
+
+    <p>Selected Seats: <strong id="seatDisplay">None</strong> | Total: $<strong id="totalDisplay">0.00</strong></p>
+    <button type="submit" class="btn btn-primary">Confirm Booking</button>
+</form>
+
+<script>
+    const price = @movie.TicketPrice;
+    const selected = new Set();
+    document.querySelectorAll('.seat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const seat = btn.dataset.seat;
+            if (selected.has(seat)) {
+                selected.delete(seat);
+                btn.classList.replace('btn-success', 'btn-outline-success');
+            } else {
+                selected.add(seat);
+                btn.classList.replace('btn-outline-success', 'btn-success');
+            }
+            const arr = Array.from(selected);
+            document.getElementById('selectedSeatsInput').value = arr.join(',');
+            document.getElementById('seatDisplay').innerText = arr.length ? arr.join(', ') : 'None';
+            document.getElementById('totalDisplay').innerText = (arr.length * price).toFixed(2);
+        });
+    });
+</script>
